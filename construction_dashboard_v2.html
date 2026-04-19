@@ -1,0 +1,1078 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>SiteTrack Pro — Construction Dashboard</title>
+
+
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0c12">
+
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#0a0c12;--s1:#12151e;--s2:#181d2a;--s3:#1e2436;--b1:#252d44;--b2:#2e3858;--acc:#f59e0b;--blue:#3b82f6;--green:#10b981;--red:#ef4444;--orn:#f97316;--purple:#8b5cf6;--tx:#dde1f0;--tx2:#7b87a0;--tx3:#3d4a66;--r:12px;--rs:8px}
+*{margin:0;padding:0;box-sizing:border-box}
+
+
+/* STEP 4: MOBILE APP UI OPTIMIZATIONS */
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--tx);
+  min-height:100vh;
+  overflow-x:hidden;
+  /* Account for iPhone notch and home indicator */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  /* Prevents gray tap highlight on mobile Chrome/Safari */
+  -webkit-tap-highlight-color: transparent;
+  /* Stops accidental text selection during fast tapping */
+  user-select: none;
+  touch-action: manipulation;
+}
+
+
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 10% -10%,rgba(245,158,11,.07),transparent 50%),radial-gradient(ellipse 60% 40% at 90% -5%,rgba(59,130,246,.05),transparent 50%);pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:3px}
+
+
+/* Larger Touch Targets for Mobile */
+.btn, .tab, .fc, .tb {
+  min-height: 44px; /* Apple/Google recommended minimum */
+}
+
+
+/* ── HEADER ── */
+header{position:sticky;top:0;z-index:100;background:rgba(10,12,18,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--b1);padding:0 28px}
+.hi{max-width:1700px;margin:0 auto;display:flex;align-items:center;gap:12px;height:60px;flex-wrap:wrap}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;color:var(--acc);flex-shrink:0}
+.logo em{font-style:normal;color:var(--tx2);font-size:13px;letter-spacing:2px;vertical-align:middle;margin-left:6px;font-family:'DM Sans',sans-serif}
+.site-pill{display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--b1);border-radius:20px;padding:5px 14px 5px 8px;cursor:pointer;transition:border-color .2s}
+.site-pill:hover{border-color:var(--acc)}
+.sdot{width:8px;height:8px;background:var(--green);border-radius:50%;animation:p 2s infinite}
+@keyframes p{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.4)}50%{box-shadow:0 0 0 6px rgba(16,185,129,0)}}
+.sname{font-size:13px;font-weight:600}
+.ha{display:flex;gap:8px;margin-left:auto;align-items:center;flex-wrap:wrap}
+
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .18s;font-family:'DM Sans',sans-serif;white-space:nowrap;text-decoration:none}
+.btn:active { transform: scale(0.96); opacity: 0.8; } /* Haptic feedback feel */
+.bp{background:var(--acc);color:#000}.bp:hover{background:#fbbf24;transform:translateY(-1px);box-shadow:0 4px 14px rgba(245,158,11,.3)}
+.bg{background:transparent;color:var(--tx2);border:1px solid var(--b1)}.bg:hover{border-color:var(--acc);color:var(--acc)}
+.bb{background:transparent;color:var(--tx2);border:1px solid var(--b1)}.bb:hover{border-color:var(--blue);color:var(--blue)}
+.bpu{background:transparent;color:var(--tx2);border:1px solid var(--b1)}.bpu:hover{border-color:var(--purple);color:var(--purple)}
+.bg-solid{background:var(--s2);color:var(--tx);border:1px solid var(--b1)}.bg-solid:hover{border-color:var(--b2)}
+.bsm{padding:6px 12px;font-size:12px}
+.btn-icon{width:34px;height:34px;padding:0;justify-content:center}
+
+
+/* ── TABS ── */
+.tabs{background:var(--s1);border-bottom:1px solid var(--b1);padding:0 28px;display:flex;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:12px 16px;font-size:13px;font-weight:500;color:var(--tx2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .18s}
+.tab:hover{color:var(--tx)}.tab.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:700}
+
+
+/* ── MAIN ── */
+.main{max-width:1700px;margin:0 auto;padding:22px 28px}
+
+
+/* ── SUMMARY CARDS ── */
+.sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+@media(max-width:1200px){.sgrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.sgrid{grid-template-columns:1fr 1fr}}
+.sc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:18px 20px;position:relative;overflow:hidden;transition:border-color .2s}
+.sc:hover{border-color:var(--b2)}
+.sc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;opacity:.7}
+.sc-a::after{background:linear-gradient(90deg,var(--acc),transparent)}.sc-b::after{background:linear-gradient(90deg,var(--blue),transparent)}
+.sc-g::after{background:linear-gradient(90deg,var(--green),transparent)}.sc-r::after{background:linear-gradient(90deg,var(--red),transparent)}
+.sc-o::after{background:linear-gradient(90deg,var(--orn),transparent)}
+.sc-icon{font-size:20px;margin-bottom:7px;display:block}
+.sc-label{font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--tx3);margin-bottom:5px}
+.sc-val{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;line-height:1.1}
+.sc-sub{font-size:12px;color:var(--tx2);margin-top:5px}
+
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:1fr 350px;gap:18px;margin-bottom:22px}
+@media(max-width:1100px){.g2{grid-template-columns:1fr}}
+
+
+/* ── PANEL ── */
+.panel{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--b1)}
+.ptitle{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tx2)}
+.pb{padding:18px}
+
+
+/* ── CHART ── */
+.chart{display:flex;align-items:flex-end;gap:5px;height:120px;padding:4px 0 0}
+.cbar{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.cbar:hover{opacity:.75}
+.cstack{width:100%;display:flex;flex-direction:column;justify-content:flex-end;flex:1}
+.cf-m{background:var(--acc);min-height:3px;border-radius:3px 3px 0 0}
+.cf-l{background:var(--blue);min-height:3px;border-radius:3px 3px 0 0}
+.clbl{font-size:10px;color:var(--tx3);font-family:'JetBrains Mono',monospace}
+.leg{display:flex;gap:16px}.li{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--tx2)}
+.ld{width:10px;height:10px;border-radius:2px}
+
+
+/* ── FORM ── */
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tx3)}
+.fc{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rs);padding:9px 12px;color:var(--tx);font-size:13px;font-family:'DM Sans',sans-serif;transition:border-color .18s;width:100%}
+.fc:focus{outline:none;border-color:var(--acc)}
+.fc::placeholder{color:var(--tx3)}
+select.fc option{background:var(--s2)}
+.inr{position:relative}.inr::before{content:'₹';position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--tx2);font-size:13px;pointer-events:none}
+.inr input{padding-left:26px}
+.tseg{display:flex;border:1px solid var(--b1);border-radius:var(--rs);overflow:hidden}
+.tb{flex:1;padding:8px 4px;font-size:12px;font-weight:600;border:none;background:transparent;color:var(--tx2);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;text-align:center}
+.tb.am{background:rgba(245,158,11,.15);color:var(--acc)}.tb.al{background:rgba(59,130,246,.15);color:var(--blue)}
+.full{width:100%}
+
+
+/* ── TABLE ── */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:10px 14px;text-align:left;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tx3);background:var(--s2);border-bottom:1px solid var(--b1);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid rgba(37,45,68,.5);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(255,255,255,.012)}
+.tr{text-align:right}
+.msep td{background:var(--s2);font-weight:700;border-top:2px solid var(--b2)!important;border-bottom:2px solid var(--b2)!important}
+.msep .ml{color:var(--tx2);font-size:11px;letter-spacing:.5px}.msep .ma{color:var(--acc);font-family:'JetBrains Mono',monospace;font-size:14px}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.bm{background:rgba(245,158,11,.12);color:var(--acc)}.bl{background:rgba(59,130,246,.12);color:var(--blue)}
+.mono{font-family:'JetBrains Mono',monospace}
+.del{background:none;border:none;color:var(--tx3);cursor:pointer;padding:3px 7px;border-radius:4px;font-size:14px;transition:color .15s}
+.del:hover{color:var(--red)}
+.empty{text-align:center;padding:44px;color:var(--tx3);font-size:14px}
+
+
+/* ── MATERIAL CARDS ── */
+.matg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}
+.mc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:14px;transition:border-color .2s}
+.mc:hover{border-color:var(--b2)}
+.mc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.mc-name{font-size:13px;font-weight:600}.mc-unit{font-size:11px;color:var(--tx3);margin-top:1px}
+.mc-pct{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px}
+.mc-rows{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.mc-row{display:flex;justify-content:space-between;font-size:12px}
+.mc-k{color:var(--tx3)}.mc-v{font-family:'JetBrains Mono',monospace;font-size:12px}
+.mbar{height:4px;background:var(--b1);border-radius:2px;overflow:hidden;margin-top:2px}
+.mbar-f{height:100%;border-radius:2px;transition:width .4s}
+
+
+/* ── MODAL ── */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.on{opacity:1;pointer-events:all}
+.modal{background:var(--s1);border:1px solid var(--b2);border-radius:var(--r);padding:26px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;transform:translateY(20px) scale(.98);opacity:0;transition:transform .25s,opacity .25s}
+.ov.on .modal{transform:none;opacity:1}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.mt{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;color:var(--acc)}
+.mt-blue{color:var(--blue)}.mt-purple{color:var(--purple)}.mt-green{color:var(--green)}
+.mx{background:none;border:none;color:var(--tx2);cursor:pointer;font-size:22px;line-height:1;padding:2px}
+.mx:hover{color:var(--tx)}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--b1)}
+.wm{width:720px}.wxl{width:640px}
+.sk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.sk-sep{grid-column:1/-1;padding:8px 0 4px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);border-top:1px solid var(--b1);margin-top:4px}
+.sk-sep:first-child{border-top:none;margin-top:0;padding-top:0}
+
+
+/* ── EMAIL MODAL SPECIFIC ── */
+.email-header{background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(59,130,246,.08));border:1px solid rgba(139,92,246,.25);border-radius:var(--rs);padding:14px 16px;margin-bottom:18px;display:flex;align-items:flex-start;gap:12px}
+.email-icon{font-size:28px;flex-shrink:0}
+.email-info h4{font-size:14px;font-weight:700;color:var(--tx);margin-bottom:3px}
+.email-info p{font-size:12px;color:var(--tx2);line-height:1.5}
+.email-recipients{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.recip-row{display:flex;align-items:center;gap:8px}
+.recip-badge{display:inline-flex;align-items:center;gap:5px;background:var(--s2);border:1px solid var(--b1);border-radius:20px;padding:3px 10px 3px 6px;font-size:11px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.recip-num{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.rn1{background:var(--purple);color:#fff}.rn2{background:var(--blue);color:#fff}
+.attach-box{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rs);padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.attach-icon{font-size:22px;flex-shrink:0}
+.attach-info{flex:1;min-width:0}
+.attach-name{font-size:13px;font-weight:600;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.attach-size{font-size:11px;color:var(--tx2);margin-top:2px}
+.send-status{display:none;flex-direction:column;align-items:center;gap:12px;padding:20px 0;text-align:center}
+.send-status.show{display:flex}
+.spinner{width:40px;height:40px;border:3px solid var(--b2);border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.send-note{font-size:12px;color:var(--tx2);max-width:360px;line-height:1.6}
+.info-box{background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.2);border-radius:var(--rs);padding:12px 14px;font-size:12px;color:var(--tx2);line-height:1.6;margin-bottom:14px}
+.info-box strong{color:var(--blue)}
+.warn-box{background:rgba(249,115,22,.07);border:1px solid rgba(249,115,22,.25);border-radius:var(--rs);padding:12px 14px;font-size:12px;color:var(--orn);line-height:1.6;margin-bottom:14px}
+
+
+/* ── IMPORT MODAL SPECIFIC ── */
+.drop-zone{border:2px dashed var(--b2);border-radius:var(--r);padding:36px 20px;text-align:center;cursor:pointer;transition:all .2s;position:relative;margin-bottom:16px}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--green);background:rgba(16,185,129,.04)}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-icon{font-size:40px;margin-bottom:10px;display:block}
+.drop-title{font-size:15px;font-weight:700;color:var(--tx);margin-bottom:4px}
+.drop-sub{font-size:12px;color:var(--tx2)}
+.import-preview{display:none;flex-direction:column;gap:10px;margin-bottom:16px}
+.import-preview.show{display:flex}
+.preview-stat{display:flex;justify-content:space-between;align-items:center;background:var(--s2);border:1px solid var(--b1);border-radius:var(--rs);padding:10px 14px}
+.preview-label{font-size:12px;color:var(--tx2)}
+.preview-val{font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--green)}
+.import-cols{margin-bottom:14px}
+.col-map-title{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--tx3);margin-bottom:8px}
+.col-map-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.col-row{display:flex;flex-direction:column;gap:3px}
+.col-label{font-size:10px;color:var(--tx3);font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.import-mode{display:flex;gap:8px;margin-bottom:14px}
+.imode-btn{flex:1;padding:10px;border-radius:var(--rs);border:1px solid var(--b1);background:transparent;color:var(--tx2);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;text-align:center;transition:all .18s}
+.imode-btn.on{border-color:var(--green);background:rgba(16,185,129,.1);color:var(--green)}
+.imode-btn:hover:not(.on){border-color:var(--b2);color:var(--tx)}
+
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:7px}
+.tm{background:var(--s3);border:1px solid var(--b2);border-radius:var(--rs);padding:11px 16px;font-size:13px;font-weight:500;box-shadow:0 4px 20px rgba(0,0,0,.4);animation:ti .22s ease;max-width:320px}
+.ts{border-left:3px solid var(--green);color:var(--green)}.te{border-left:3px solid var(--red);color:var(--red)}.ti{border-left:3px solid var(--blue);color:var(--blue)}.tw2{border-left:3px solid var(--orn);color:var(--orn)}
+@keyframes ti{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--b1);margin:14px 0}
+.section-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tx3);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--b1)}
+</style>
+</head>
+<body>
+
+
+<header>
+<div class="hi">
+  <div class="logo">SiteTrack<em>PRO</em></div>
+  <div class="site-pill" onclick="editName()">
+    <span class="sdot"></span>
+    <span class="sname" id="nameDisp">My Construction Project</span>
+    <span style="color:var(--tx3);font-size:11px;margin-left:2px">✎</span>
+  </div>
+  <div class="ha">
+    <button class="btn bg bsm" onclick="loadSample()" title="Load reference project data">📂 Sample Data</button>
+    <button class="btn bg bsm" onclick="openStock()">📦 Material Stock</button>
+    <button class="btn bpu bsm" onclick="openImport()">📥 Import Excel</button>
+    <button class="btn bb bsm" onclick="openEmailModal()">✉ Send Report</button>
+    <button class="btn bg bsm" onclick="doExport()">⬇ Export Excel</button>
+    <button class="btn bp" onclick="openAdd()">＋ Add Entry</button>
+  </div>
+</div>
+</header>
+
+
+<div class="tabs" id="tabsBar">
+  <div class="tab on" id="tab-ov" onclick="goTab('ov')">📊 Overview</div>
+</div>
+
+
+<div class="main">
+
+
+  <div class="sgrid">
+    <div class="sc sc-a"><span class="sc-icon">🏗️</span><div class="sc-label">Total Project Cost</div><div class="sc-val" id="c-tot" style="color:var(--acc)">₹0</div><div class="sc-sub" id="c-mons">0 months tracked</div></div>
+    <div class="sc sc-a"><span class="sc-icon">🧱</span><div class="sc-label">Material Total</div><div class="sc-val" id="c-mat" style="color:var(--acc)">₹0</div><div class="sc-sub" id="c-matp">—% of total</div></div>
+    <div class="sc sc-b"><span class="sc-icon">👷</span><div class="sc-label">Labour Total</div><div class="sc-val" id="c-lab" style="color:var(--blue)">₹0</div><div class="sc-sub" id="c-labp">—% of total</div></div>
+    <div class="sc sc-o"><span class="sc-icon">📅</span><div class="sc-label">Current Month</div><div class="sc-val" id="c-cur" style="color:var(--green)">₹0</div><div class="sc-sub" id="c-curl">—</div></div>
+    <div class="sc sc-r"><span class="sc-icon">📝</span><div class="sc-label">Total Entries</div><div class="sc-val" id="c-ent">0</div><div class="sc-sub">transactions logged</div></div>
+  </div>
+
+
+  <div class="g2">
+    <div class="panel">
+      <div class="ph"><span class="ptitle">Monthly Expenditure</span><div class="leg"><div class="li"><span class="ld" style="background:var(--acc)"></span>Material</div><div class="li"><span class="ld" style="background:var(--blue)"></span>Labour</div></div></div>
+      <div class="pb"><div class="chart" id="chartEl"></div></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span class="ptitle">Quick Entry</span></div>
+      <div class="pb">
+        <div class="fr">
+          <div class="fg"><label>Date</label><input type="date" class="fc" id="qDate"></div>
+          <div class="fg"><label>Type</label><div class="tseg"><button class="tb am" id="qtm" onclick="qst('material')">🧱 Material</button><button class="tb" id="qtl" onclick="qst('labour')">👷 Labour</button></div></div>
+        </div>
+        <div class="fg" style="margin-bottom:10px"><label>Description</label><input type="text" class="fc" id="qDesc" placeholder="e.g. Cement 10 bags, Foundation work..."></div>
+        <div class="fr">
+          <div class="fg inr"><label>Amount (₹)</label><input type="number" class="fc" id="qAmt" placeholder="0" min="0"></div>
+          <div class="fg"><label>Payment Mode</label><select class="fc" id="qPay"><option>Cash</option><option>GPay</option><option>Bank Transfer</option><option>Credit</option><option>Cheque</option></select></div>
+        </div>
+        <button class="btn bp full" onclick="qadd()">＋ Add Entry</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div style="margin-bottom:22px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <span class="ptitle">📦 Material Inventory Status</span>
+      <button class="btn bg bsm" onclick="openStock()">Edit Stock</button>
+    </div>
+    <div class="matg" id="matGrid"></div>
+  </div>
+
+
+  <div class="panel">
+    <div class="ph">
+      <span class="ptitle" id="logTitle">Expense Log</span>
+      <div style="display:flex;gap:8px">
+        <select class="fc" style="padding:5px 10px;font-size:12px;width:auto" id="mf" onchange="renderLog()"><option value="all">All Months</option></select>
+        <select class="fc" style="padding:5px 10px;font-size:12px;width:auto" id="tf" onchange="renderLog()"><option value="all">All Types</option><option value="material">Material</option><option value="labour">Labour</option></select>
+      </div>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Payment</th><th class="tr">Material (₹)</th><th class="tr">Labour (₹)</th><th class="tr">Total (₹)</th><th></th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+
+</div><div id="toast"></div>
+
+
+<div class="ov" id="addMod">
+  <div class="modal">
+    <div class="mh"><div class="mt">New Expense Entry</div><button class="mx" onclick="closeAll()">×</button></div>
+    <div class="fr">
+      <div class="fg"><label>Date</label><input type="date" class="fc" id="mDate"></div>
+      <div class="fg"><label>Type</label><div class="tseg"><button class="tb am" id="mtm" onclick="mst('material')">🧱 Material</button><button class="tb" id="mtl" onclick="mst('labour')">👷 Labour</button></div></div>
+    </div>
+    <div class="fg" style="margin-bottom:10px"><label>Description</label><input type="text" class="fc" id="mDesc" placeholder="Purpose or item description"></div>
+    <div class="fr">
+      <div class="fg inr"><label>Amount (₹)</label><input type="number" class="fc" id="mAmt" placeholder="0" min="0"></div>
+      <div class="fg"><label>Payment Mode</label><select class="fc" id="mPay"><option>Cash</option><option>GPay</option><option>Bank Transfer</option><option>Credit</option><option>Cheque</option></select></div>
+    </div>
+    <div class="fg"><label>Notes (Optional)</label><input type="text" class="fc" id="mNotes" placeholder="Supplier, reference..."></div>
+    <div class="mfoot"><button class="btn bg" onclick="closeAll()">Cancel</button><button class="btn bp" onclick="madd()">Save Entry</button></div>
+  </div>
+</div>
+
+
+<div class="ov" id="stMod">
+  <div class="modal wm">
+    <div class="mh"><div class="mt">Update Material Stock</div><button class="mx" onclick="closeAll()">×</button></div>
+    <p style="font-size:13px;color:var(--tx2);margin-bottom:16px">Update quantities for each material. Balance will reflect on the dashboard.</p>
+    <div id="skFields"></div>
+    <div class="mfoot"><button class="btn bg" onclick="closeAll()">Cancel</button><button class="btn bp" onclick="saveSk()">Save Stock</button></div>
+  </div>
+</div>
+
+
+<div class="ov" id="emailMod">
+  <div class="modal wxl">
+    <div class="mh">
+      <div class="mt mt-blue">✉ Send Report by Email</div>
+      <button class="mx" onclick="closeAll()">×</button>
+    </div>
+
+
+    <div class="info-box">
+      <strong>How it works:</strong> Clicking send will <strong>(1)</strong> automatically download the Excel report to your device, and <strong>(2)</strong> open your default email app (Gmail, Outlook, Mail) with the email pre-filled. Attach the downloaded file and hit Send. A clickable link also appears on screen as a backup if the email app doesn't open automatically.
+    </div>
+
+
+    <div class="section-label">Attachment Preview</div>
+    <div class="attach-box" style="margin-bottom:16px">
+      <span class="attach-icon">📊</span>
+      <div class="attach-info">
+        <div class="attach-name" id="emailAttachName">Project_Expense_Report.xlsx</div>
+        <div class="attach-size" id="emailAttachMeta">Loading...</div>
+      </div>
+      <span style="font-size:11px;color:var(--green);font-weight:600">✓ Ready</span>
+    </div>
+
+
+    <div class="section-label">Email Recipients</div>
+    <div class="email-recipients">
+      <div class="recip-row">
+        <span class="recip-badge"><span class="recip-num rn1">1</span> Recipient 1</span>
+        <input type="email" class="fc" id="email1" placeholder="engineer@example.com" style="flex:1">
+      </div>
+      <div class="recip-row">
+        <span class="recip-badge"><span class="recip-num rn2">2</span> Recipient 2</span>
+        <input type="email" class="fc" id="email2" placeholder="owner@example.com" style="flex:1">
+      </div>
+    </div>
+
+
+    <div class="section-label">Email Content</div>
+    <div class="fg" style="margin-bottom:10px">
+      <label>Subject</label>
+      <input type="text" class="fc" id="emailSubject" placeholder="Construction Expense Report">
+    </div>
+    <div class="fg" style="margin-bottom:16px">
+      <label>Message (optional)</label>
+      <textarea class="fc" id="emailBody" rows="4" placeholder="Please find the attached construction expense report..." style="resize:vertical;line-height:1.5"></textarea>
+    </div>
+
+
+    <div class="warn-box" id="emailWarn" style="display:none">
+      ⚠ Please enter at least one valid email address.
+    </div>
+
+
+    <div class="mfoot">
+      <button class="btn bg" onclick="closeAll()">Cancel</button>
+      <button class="btn bp" style="background:var(--blue);color:#fff" onclick="sendEmail(false)">✉ Download &amp; Send to #1</button>
+      <button class="btn bp" style="background:var(--purple);color:#fff" onclick="sendEmail(true)">✉ Download &amp; Send to Both</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="ov" id="importMod">
+  <div class="modal wxl">
+    <div class="mh">
+      <div class="mt mt-green">📥 Import Excel Data</div>
+      <button class="mx" onclick="closeAll()">×</button>
+    </div>
+
+
+    <div class="info-box">
+      <strong>Supported formats:</strong> Upload any <strong>.xlsx</strong> file — either exported from this dashboard or your own custom spreadsheet. The importer reads columns for Date, Description/Purpose, Type (Material/Labour), Amount, and Payment Mode. Unrecognised rows are skipped safely.
+    </div>
+
+
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="importFile" accept=".xlsx,.xls" onchange="handleFileSelect(event)">
+      <span class="drop-icon">📁</span>
+      <div class="drop-title">Drop your Excel file here</div>
+      <div class="drop-sub">or click to browse — .xlsx / .xls supported</div>
+    </div>
+
+
+    <div class="import-preview" id="importPreview">
+      <div class="preview-stat">
+        <span class="preview-label">File selected</span>
+        <span class="preview-val" id="previewFile" style="color:var(--tx)">—</span>
+      </div>
+      <div class="preview-stat">
+        <span class="preview-label">Sheets found</span>
+        <span class="preview-val" id="previewSheets">—</span>
+      </div>
+      <div class="preview-stat">
+        <span class="preview-label">Rows detected</span>
+        <span class="preview-val" id="previewRows">—</span>
+      </div>
+      <div class="preview-stat">
+        <span class="preview-label">Valid entries to import</span>
+        <span class="preview-val" id="previewValid">—</span>
+      </div>
+    </div>
+
+
+    <div class="import-cols" id="colMapSection" style="display:none">
+      <div class="section-label">Column Mapping (auto-detected)</div>
+      <div class="col-map-grid" id="colMapGrid"></div>
+    </div>
+
+
+    <div id="importModeSection" style="display:none">
+      <div class="section-label">Import Mode</div>
+      <div class="import-mode">
+        <button class="imode-btn on" id="imode-merge" onclick="setImportMode('merge')">
+          🔗 Merge with existing<br><span style="font-weight:400;font-size:11px;color:inherit">Keep current data, add new rows</span>
+        </button>
+        <button class="imode-btn" id="imode-replace" onclick="setImportMode('replace')">
+          🔄 Replace all data<br><span style="font-weight:400;font-size:11px;color:inherit">Clear existing, import fresh</span>
+        </button>
+      </div>
+    </div>
+
+
+    <div class="warn-box" id="importWarn" style="display:none">⚠ <span id="importWarnMsg">No valid entries found in the file.</span></div>
+
+
+    <div class="mfoot">
+      <button class="btn bg" onclick="closeAll()">Cancel</button>
+      <button class="btn bp" id="importBtn" style="background:var(--green);color:#000" onclick="doImport()" disabled>Import Data</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// SELF-REGISTERING SERVICE WORKER (FOR OFFLINE ACCESS)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    const swScript = `
+      const CACHE_NAME = 'sitetrack-v4';
+      const ASSETS = [
+        location.href,
+        'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap',
+        'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
+      ];
+      self.addEventListener('install', e => e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))));
+      self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+    `;
+    const blob = new Blob([swScript], {type: 'text/javascript'});
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl).catch(err => console.log('SW failed', err));
+  });
+}
+
+
+// ═══════════════════════════════════════════════
+// STATE & PERSISTENCE
+// ═══════════════════════════════════════════════
+const SK='st_v4',TODAY=new Date().toISOString().slice(0,10);
+let S={
+  project:'My Construction Project',
+  emailSettings:{email1:'',email2:''},
+  entries:[],
+  materials:[
+    {id:'cement',name:'Cement',unit:'Bags',cat:'Basic',purchased:107,used:50,balance:57},
+    {id:'msand',name:'M-Sand',unit:'cft/Bags',cat:'Basic',purchased:120,used:70,balance:50},
+    {id:'metal25',name:'25mm Metal',unit:'cft',cat:'Basic',purchased:330,used:240,balance:90},
+    {id:'laterite',name:'Laterite Stone',unit:'Nos',cat:'Basic',purchased:704,used:543,balance:161},
+    {id:'block5',name:'5" Cement Block',unit:'Nos',cat:'Basic',purchased:150,used:25,balance:125},
+    {id:'steel6',name:'Steel 6mm',unit:'Lengths',cat:'Steel',purchased:0,used:0,balance:0},
+    {id:'steel8',name:'Steel 8mm',unit:'Lengths',cat:'Steel',purchased:44,used:10,balance:34},
+    {id:'steel10',name:'Steel 10mm',unit:'Lengths',cat:'Steel',purchased:41,used:10,balance:31},
+    {id:'steel12',name:'Steel 12mm',unit:'Lengths',cat:'Steel',purchased:30,used:5,balance:25},
+    {id:'steel16',name:'Steel 16mm',unit:'Lengths',cat:'Steel',purchased:6,used:0,balance:6},
+    {id:'steel20',name:'Steel 20mm',unit:'Lengths',cat:'Steel',purchased:27,used:1,balance:26},
+    {id:'bindwire',name:'Binding Wire',unit:'Kg',cat:'Misc',purchased:11,used:9,balance:2},
+    {id:'coverblk',name:'Cover Block 2"',unit:'Nos',cat:'Misc',purchased:100,used:20,balance:80},
+  ]
+};
+let qT='material',mT='material',importMode='merge';
+let pendingImport=[];
+
+
+function loadState(){try{const d=localStorage.getItem(SK);if(d){const p=JSON.parse(d);S=Object.assign({},S,p);}}catch(e){}}
+function saveState(){localStorage.setItem(SK,JSON.stringify(S));}
+const INR=n=>'₹'+(+n||0).toLocaleString('en-IN');
+const g=id=>document.getElementById(id);
+const gv=id=>g(id)?.value||'';
+const st=(id,v)=>{const e=g(id);if(e)e.textContent=v;};
+const sv=(id,v)=>{const e=g(id);if(e)e.value=v;};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function months(){return[...new Set(S.entries.map(e=>e.date.slice(0,7)))].sort();}
+
+
+// ═══════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  loadState();
+  g('nameDisp').textContent=S.project;
+  sv('qDate',TODAY);sv('mDate',TODAY);
+  if(S.emailSettings){sv('email1',S.emailSettings.email1||'');sv('email2',S.emailSettings.email2||'');}
+  render();
+  const dz=g('dropZone');
+  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag');});
+  dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');if(e.dataTransfer.files[0])handleFileParsed(e.dataTransfer.files[0]);});
+});
+
+
+// ═══════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════
+function render(){renderCards();renderTabs();renderChart();renderMats();renderLog();}
+
+
+function renderCards(){
+  const all=S.entries,tot=all.reduce((x,e)=>x+e.amount,0),
+    mat=all.filter(e=>e.type==='material').reduce((x,e)=>x+e.amount,0),
+    lab=all.filter(e=>e.type==='labour').reduce((x,e)=>x+e.amount,0);
+  const cm=TODAY.slice(0,7),cur=all.filter(e=>e.date.slice(0,7)===cm).reduce((x,e)=>x+e.amount,0);
+  const ms=months();
+  st('c-tot',INR(tot));st('c-mat',INR(mat));st('c-lab',INR(lab));st('c-cur',INR(cur));st('c-ent',all.length);
+  st('c-mons',ms.length+' month'+(ms.length!==1?'s':'')+' tracked');
+  st('c-matp',tot?Math.round(mat/tot*100)+'% of total':'—% of total');
+  st('c-labp',tot?Math.round(lab/tot*100)+'% of total':'—% of total');
+  st('c-curl',new Date(cm+'-01').toLocaleString('en-IN',{month:'long',year:'numeric'}));
+}
+
+
+function renderTabs(){
+  const ms=months(),bar=g('tabsBar'),mf=g('mf'),cur=mf.value;
+  bar.innerHTML='<div class="tab on" id="tab-ov" onclick="goTab(\'ov\')">📊 Overview</div>';
+  mf.innerHTML='<option value="all">All Months</option>';
+  ms.forEach(m=>{
+    const lbl=new Date(m+'-01').toLocaleString('en-IN',{month:'short',year:'numeric'});
+    bar.innerHTML+=`<div class="tab" id="tab-${m}" onclick="goTab('${m}')">${lbl}</div>`;
+    mf.innerHTML+=`<option value="${m}"${m===cur?' selected':''}>${lbl}</option>`;
+  });
+  if(cur&&cur!=='all')mf.value=cur;
+}
+
+
+function goTab(m){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  const t=g('tab-'+(m==='ov'?'ov':m));if(t)t.classList.add('on');
+  if(m!=='ov'){sv('mf',m);renderLog();g('logBody').scrollIntoView({behavior:'smooth',block:'start'});}
+  else{sv('mf','all');renderLog();}
+}
+
+
+function renderChart(){
+  const ms=months(),el=g('chartEl');
+  if(!ms.length){el.innerHTML='<div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--tx3);font-size:13px">Add entries to see the chart</div>';return;}
+  const maxV=Math.max(...ms.map(m=>S.entries.filter(e=>e.date.slice(0,7)===m).reduce((x,e)=>x+e.amount,0)),1);
+  el.innerHTML=ms.map(m=>{
+    const mat=S.entries.filter(e=>e.date.slice(0,7)===m&&e.type==='material').reduce((x,e)=>x+e.amount,0);
+    const lab=S.entries.filter(e=>e.date.slice(0,7)===m&&e.type==='labour').reduce((x,e)=>x+e.amount,0);
+    const hm=Math.round(mat/maxV*106),hl=Math.round(lab/maxV*106);
+    const lbl=new Date(m+'-01').toLocaleString('en-IN',{month:'short'});
+    return`<div class="cbar" onclick="goTab('${m}')" title="${lbl}: ${INR(mat+lab)}">
+      <div class="cstack"><div class="cf-l" style="height:${hl}px"></div><div class="cf-m" style="height:${hm}px"></div></div>
+      <div class="clbl">${lbl}</div></div>`;
+  }).join('');
+}
+
+
+function renderMats(){
+  g('matGrid').innerHTML=S.materials.map(m=>{
+    const pct=m.purchased>0?Math.min(100,Math.round(m.balance/m.purchased*100)):0;
+    const color=pct<20?'var(--red)':pct<40?'var(--orn)':'var(--green)';
+    return`<div class="mc">
+      <div class="mc-top"><div><div class="mc-name">${m.name}</div><div class="mc-unit">${m.unit}</div></div><div class="mc-pct" style="color:${color}">${pct}%</div></div>
+      <div class="mc-rows">
+        <div class="mc-row"><span class="mc-k">Purchased</span><span class="mc-v">${m.purchased}</span></div>
+        <div class="mc-row"><span class="mc-k">Used</span><span class="mc-v">${m.used}</span></div>
+        <div class="mc-row"><span class="mc-k">Balance</span><span class="mc-v" style="color:${color}">${m.balance}</span></div>
+      </div>
+      <div class="mbar"><div class="mbar-f" style="width:${pct}%;background:${color}"></div></div>
+      <div style="font-size:10px;color:var(--tx3);margin-top:3px">${pct}% remaining</div>
+    </div>`;
+  }).join('');
+}
+
+
+function renderLog(){
+  const mf=gv('mf'),tf=gv('tf');
+  let ents=[...S.entries];
+  if(mf!=='all')ents=ents.filter(e=>e.date.slice(0,7)===mf);
+  if(tf!=='all')ents=ents.filter(e=>e.type===tf);
+  ents.sort((a,b)=>a.date.localeCompare(b.date));
+  st('logTitle','Expense Log'+(mf!=='all'?' — '+new Date(mf+'-01').toLocaleString('en-IN',{month:'long',year:'numeric'}):''));
+  const body=g('logBody');
+  if(!ents.length){body.innerHTML=`<tr><td colspan="8" class="empty">No entries. Click "＋ Add Entry" or import an Excel file!</td></tr>`;return;}
+  let html='',lastM='',mMat=0,mLab=0;
+  const flush=m=>{
+    if(!m)return;
+    const lbl=new Date(m+'-01').toLocaleString('en-IN',{month:'long',year:'numeric'});
+    html+=`<tr class="msep"><td colspan="4"><span class="ml">📅 ${lbl} — Monthly Total</span></td>
+      <td class="tr"><span class="mono" style="color:var(--acc)">${INR(mMat)}</span></td>
+      <td class="tr"><span class="mono" style="color:var(--blue)">${INR(mLab)}</span></td>
+      <td class="tr"><span class="ma">${INR(mMat+mLab)}</span></td><td></td></tr>`;
+    mMat=0;mLab=0;
+  };
+  ents.forEach(e=>{
+    const m=e.date.slice(0,7);
+    if(m!==lastM){flush(lastM);lastM=m;}
+    if(e.type==='material')mMat+=e.amount;else mLab+=e.amount;
+    const d=new Date(e.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+    const isMat=e.type==='material';
+    html+=`<tr>
+      <td style="color:var(--tx2);font-size:12px;white-space:nowrap">${d}</td>
+      <td style="max-width:280px">${e.desc}${e.notes?`<br><span style="font-size:11px;color:var(--tx3)">${e.notes}</span>`:''}</td>
+      <td><span class="badge ${isMat?'bm':'bl'}">${isMat?'🧱 Material':'👷 Labour'}</span></td>
+      <td style="color:var(--tx3);font-size:12px">${e.pay||'Cash'}</td>
+      <td class="tr mono" style="color:var(--acc)">${isMat?INR(e.amount):'—'}</td>
+      <td class="tr mono" style="color:var(--blue)">${!isMat?INR(e.amount):'—'}</td>
+      <td class="tr mono">${INR(e.amount)}</td>
+      <td><button class="del" onclick="delEntry('${e.id}')">✕</button></td>
+    </tr>`;
+  });
+  flush(lastM);
+  body.innerHTML=html;
+}
+
+
+// ═══════════════════════════════════════════════
+// ENTRY OPERATIONS
+// ═══════════════════════════════════════════════
+function qst(t){qT=t;g('qtm').className='tb'+(t==='material'?' am':'');g('qtl').className='tb'+(t==='labour'?' al':'');}
+function mst(t){mT=t;g('mtm').className='tb'+(t==='material'?' am':'');g('mtl').className='tb'+(t==='labour'?' al':'');}
+
+
+function qadd(){
+  const date=gv('qDate'),desc=gv('qDesc').trim(),amount=parseFloat(gv('qAmt'));
+  if(!date||!desc||!amount||amount<=0){toast('Fill in date, description and amount.','e');return;}
+  S.entries.push({id:uid(),date,desc,type:qT,amount,pay:gv('qPay'),notes:''});
+  saveState();render();sv('qDesc','');sv('qAmt','');toast('Entry added!','s');
+}
+
+
+function madd(){
+  const date=gv('mDate'),desc=gv('mDesc').trim(),amount=parseFloat(gv('mAmt'));
+  if(!date||!desc||!amount||amount<=0){toast('Fill all required fields.','e');return;}
+  S.entries.push({id:uid(),date,desc,type:mT,amount,pay:gv('mPay'),notes:gv('mNotes').trim()});
+  saveState();render();closeAll();sv('mDesc','');sv('mAmt','');sv('mNotes','');toast('Entry saved!','s');
+}
+
+
+function delEntry(id){
+  if(!confirm('Delete this entry?'))return;
+  S.entries=S.entries.filter(e=>e.id!==id);
+  saveState();render();toast('Entry deleted','i');
+}
+
+
+// ═══════════════════════════════════════════════
+// STOCK MODAL
+// ═══════════════════════════════════════════════
+function openStock(){
+  const cats=[...new Set(S.materials.map(m=>m.cat))];
+  let html='<div class="sk-grid">';
+  cats.forEach(cat=>{
+    html+=`<div class="sk-sep">${cat==='Steel'?'🔩':'📦'} ${cat}</div>`;
+    S.materials.filter(m=>m.cat===cat).forEach(m=>{
+      html+=`
+        <div class="fg"><label>${m.name}<br><span style="color:var(--tx2);text-transform:none;letter-spacing:0;font-size:11px">${m.unit} — Purchased</span></label><input type="number" class="fc" id="sp_${m.id}" value="${m.purchased}" min="0"></div>
+        <div class="fg"><label>Used</label><input type="number" class="fc" id="su_${m.id}" value="${m.used}" min="0"></div>
+        <div class="fg"><label>Balance</label><input type="number" class="fc" id="sb_${m.id}" value="${m.balance}" min="0"></div>`;
+    });
+  });
+  html+='</div>';
+  g('skFields').innerHTML=html;
+  openModal('stMod');
+}
+
+
+function saveSk(){
+  S.materials.forEach(m=>{
+    m.purchased=parseFloat(g('sp_'+m.id)?.value)||0;
+    m.used=parseFloat(g('su_'+m.id)?.value)||0;
+    m.balance=parseFloat(g('sb_'+m.id)?.value)||0;
+  });
+  saveState();renderMats();closeAll();toast('Stock updated!','s');
+}
+
+
+function editName(){
+  const n=prompt('Project name:',S.project);
+  if(n&&n.trim()){S.project=n.trim();saveState();g('nameDisp').textContent=S.project;}
+}
+
+
+// ═══════════════════════════════════════════════
+// EXCEL EXPORT
+// ═══════════════════════════════════════════════
+function buildWorkbook(){
+  const wb=XLSX.utils.book_new();
+  const ms=months();
+  if(!ms.length)return null;
+  ms.forEach(m=>{
+    const ents=S.entries.filter(e=>e.date.slice(0,7)===m).sort((a,b)=>a.date.localeCompare(b.date));
+    const mName=new Date(m+'-01').toLocaleString('en-IN',{month:'long',year:'numeric'});
+    const rows=[[`${S.project} — ${mName}`,`Generated: ${new Date().toLocaleDateString('en-IN')}`]];
+    rows.push(['Date','Description','Type','Payment Mode','Material (INR)','Labour (INR)','Total (INR)','Notes']);
+    let mMat=0,mLab=0;
+    ents.forEach(e=>{
+      const isMat=e.type==='material';
+      if(isMat)mMat+=e.amount;else mLab+=e.amount;
+      rows.push([new Date(e.date).toLocaleDateString('en-IN'),e.desc,isMat?'Material':'Labour',e.pay||'Cash',isMat?e.amount:'',!isMat?e.amount:'',e.amount,e.notes||'']);
+    });
+    rows.push(['','MONTHLY TOTAL — '+mName,'','',mMat,mLab,mMat+mLab,'']);
+    const ws=XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols']=[{wch:14},{wch:40},{wch:12},{wch:15},{wch:16},{wch:16},{wch:16},{wch:30}];
+    XLSX.utils.book_append_sheet(wb,ws,new Date(m+'-01').toLocaleString('en-IN',{month:'MMM',year:'yy'}).replace(' ','-')||m);
+  });
+  const sr=[['CONSTRUCTION PROJECT EXPENSE SUMMARY'],['Project:',S.project],['Generated:',new Date().toLocaleDateString('en-IN')],[]];
+  sr.push(['Month','Material (INR)','Labour (INR)','Total (INR)']);
+  let gm=0,gl=0;
+  ms.forEach(m=>{
+    const mat=S.entries.filter(e=>e.date.slice(0,7)===m&&e.type==='material').reduce((x,e)=>x+e.amount,0);
+    const lab=S.entries.filter(e=>e.date.slice(0,7)===m&&e.type==='labour').reduce((x,e)=>x+e.amount,0);
+    gm+=mat;gl+=lab;
+    sr.push([new Date(m+'-01').toLocaleString('en-IN',{month:'long',year:'numeric'}),mat,lab,mat+lab]);
+  });
+  sr.push(['GRAND TOTAL',gm,gl,gm+gl],[]);
+  sr.push(['MATERIAL INVENTORY — '+new Date().toLocaleDateString('en-IN')]);
+  sr.push(['Material','Unit','Purchased','Used','Balance','% Remaining']);
+  S.materials.forEach(m=>{
+    const pct=m.purchased>0?Math.round(m.balance/m.purchased*100):0;
+    sr.push([m.name,m.unit,m.purchased,m.used,m.balance,pct+'%']);
+  });
+  const ws2=XLSX.utils.aoa_to_sheet(sr);
+  ws2['!cols']=[{wch:30},{wch:18},{wch:18},{wch:18},{wch:16},{wch:14}];
+  XLSX.utils.book_append_sheet(wb,ws2,'Summary');
+  return wb;
+}
+
+
+function xlsxDownload(wb,fname){
+  try {
+    const wbout = XLSX.write(wb, {bookType:'xlsx', type:'array'});
+    const blob  = new Blob([wbout], {type:'application/octet-stream'});
+    const url   = URL.createObjectURL(blob);
+    const a     = document.createElement('a');
+    a.href      = url;
+    a.download  = fname;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 1000);
+    return true;
+  } catch(err) {
+    try {
+      const wbout = XLSX.write(wb, {bookType:'xlsx', type:'base64'});
+      const a     = document.createElement('a');
+      a.href      = 'data:application/octet-stream;base64,' + wbout;
+      a.download  = fname;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(()=>a.remove(), 500);
+      return true;
+    } catch(e2) {
+      toast('Download blocked by browser.','e');
+      return false;
+    }
+  }
+}
+
+
+function doExport(){
+  const wb=buildWorkbook();
+  if(!wb){toast('No data to export','e');return;}
+  const fname=`${S.project.replace(/[^a-zA-Z0-9_\-]/g,'_')}_${TODAY}.xlsx`;
+  if(xlsxDownload(wb,fname)) toast('✅ Excel downloaded!','s');
+  return fname;
+}
+
+
+// ═══════════════════════════════════════════════
+// EMAIL MODAL
+// ═══════════════════════════════════════════════
+function openEmailModal(){
+  if(!S.entries.length){toast('No data to send','e');return;}
+  sv('email1',S.emailSettings?.email1||'');
+  sv('email2',S.emailSettings?.email2||'');
+  sv('emailSubject',`Construction Expense Report — ${S.project} — ${new Date().toLocaleDateString('en-IN')}`);
+  sv('emailBody',`Dear Sir/Madam,\n\nPlease find attached the latest expense report for the project: ${S.project}.\n\nReport generated on: ${new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})}\n\nTotal entries: ${S.entries.length}\nTotal amount: ${INR(S.entries.reduce((x,e)=>x+e.amount,0))}\n\nRegards,\nSiteTrack Pro`);
+  const ms=months();
+  st('emailAttachName',`${S.project.replace(/[^a-zA-Z0-9]/g,'_')}_${TODAY}.xlsx`);
+  st('emailAttachMeta',`${ms.length} month sheet${ms.length!==1?'s':''} + Summary tab · ${S.entries.length} entries`);
+  g('emailWarn').style.display='none';
+  openModal('emailMod');
+}
+
+
+function sendEmail(both){
+  const e1=gv('email1').trim(), e2=gv('email2').trim();
+  const subj=gv('emailSubject').trim()||`Construction Expense Report — ${S.project}`;
+  const body=gv('emailBody').trim();
+  S.emailSettings={email1:e1,email2:e2};
+  saveState();
+  const targets = both ? [e1,e2].filter(e=>e && isValidEmail(e)) : [e1].filter(e=>e && isValidEmail(e));
+  if(!targets.length){ g('emailWarn').style.display='block'; return; }
+  const wb = buildWorkbook();
+  const fname = `${S.project.replace(/[^a-zA-Z0-9_\-]/g,'_')}_${TODAY}.xlsx`;
+  const downloaded = xlsxDownload(wb, fname);
+  const mailBody = body + (downloaded ? `\n\n--- Please attach the downloaded file: ${fname} ---` : '');
+  const toAddr = targets[0];
+  const ccAddr = targets.length > 1 ? targets[1] : '';
+  const cc = ccAddr ? `&cc=${encodeURIComponent(ccAddr)}` : '';
+  const mailto = `mailto:${encodeURIComponent(toAddr)}?subject=${encodeURIComponent(subj)}${cc}&body=${encodeURIComponent(mailBody)}`;
+  location.href = mailto;
+  closeAll();
+  showMailtoPanel(mailto, targets, fname, downloaded);
+}
+
+
+function showMailtoPanel(mailto, targets, fname, downloaded){
+  const old = g('mailtoPanel');
+  if(old) old.remove();
+  const panel = document.createElement('div');
+  panel.id = 'mailtoPanel';
+  panel.style.cssText = `position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:var(--s3);border:1px solid var(--blue);border-radius:var(--r);padding:20px 24px;max-width:500px;width:90vw;box-shadow:0 8px 40px rgba(0,0,0,.6);`;
+  const recipList = targets.map(t=>`<strong style="color:var(--blue)">${t}</strong>`).join(' &amp; ');
+  panel.innerHTML = `
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <span style="font-size:26px;flex-shrink:0">✉️</span>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:14px;margin-bottom:4px">Email Ready to Send</div>
+        <div style="font-size:12px;color:var(--tx2);margin-bottom:10px">To: ${recipList}</div>
+        <div style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:6px;padding:8px 12px;font-size:12px;color:var(--green);margin-bottom:12px">✅ Excel <strong>${fname}</strong> downloaded</div>
+        <div style="display:flex;gap:8px"><a href="${mailto}" style="background:var(--blue);color:#fff;border-radius:var(--rs);padding:9px 16px;font-size:13px;font-weight:600;text-decoration:none">✉ Open Mail Client</a><button onclick="g('mailtoPanel').remove()" style="background:transparent;color:var(--tx2);border:1px solid var(--b1);border-radius:var(--rs);padding:9px 14px;font-size:13px;font-weight:600">Dismiss</button></div>
+      </div>
+    </div>`;
+  document.body.appendChild(panel);
+  setTimeout(()=>{ if(g('mailtoPanel'))g('mailtoPanel').remove(); }, 30000);
+}
+
+
+function isValidEmail(e){return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);}
+
+
+// ═══════════════════════════════════════════════
+// IMPORT EXCEL
+// ═══════════════════════════════════════════════
+function openImport(){
+  g('importFile').value='';
+  g('importPreview').classList.remove('show');
+  g('colMapSection').style.display='none';
+  g('importModeSection').style.display='none';
+  g('importWarn').style.display='none';
+  g('importBtn').disabled=true;
+  pendingImport=[];
+  openModal('importMod');
+}
+
+
+function handleFileSelect(evt){
+  const file=evt.target.files[0];
+  if(file)handleFileParsed(file);
+}
+
+
+function handleFileParsed(file){
+  if(!file.name.match(/\.(xlsx|xls)$/i)){
+    showImportWarn('Please upload a valid .xlsx or .xls file.');return;
+  }
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array',cellDates:true});
+      parseImportWorkbook(wb,file.name);
+    }catch(err){
+      showImportWarn('Could not read file.');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+
+function parseImportWorkbook(wb,fname){
+  const allRows=[];
+  const sheetNames=wb.SheetNames.filter(n=>!/summary/i.test(n));
+  sheetNames.forEach(shName=>{
+    const ws=wb.Sheets[shName];
+    const json=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
+    let headerRow=-1;
+    let colMap={};
+    for(let r=0;r<Math.min(json.length,10);r++){
+      const row=json[r].map(c=>(c||'').toString().toLowerCase().trim());
+      const hasDate=row.findIndex(c=>c.includes('date'));
+      const hasAmt=row.findIndex(c=>c.includes('amount')||c.includes('total')||c.includes('inr'));
+      const hasDesc=row.findIndex(c=>c.includes('desc')||c.includes('purpose')||c.includes('item'));
+      if(hasDate>=0&&(hasAmt>=0||hasDesc>=0)){
+        headerRow=r;
+        colMap={date:hasDate,desc:hasDesc>=0?hasDesc:(row.findIndex(c=>c.length>2&&!c.includes('date')&&!c.includes('type')&&!c.includes('pay')&&!c.includes('mat')&&!c.includes('lab'))),type:row.findIndex(c=>c.includes('type')),material:row.findIndex(c=>c.includes('material')),labour:row.findIndex(c=>c.includes('labour')),total:row.findIndex(c=>c.includes('total')),amount:hasAmt,pay:row.findIndex(c=>c.includes('pay')),notes:row.findIndex(c=>c.includes('note'))};
+        break;
+      }
+    }
+    if(headerRow<0){
+      json.forEach((row,ri)=>{ if(ri===0)return; const p=tryParseSimpleRow(row,shName); if(p)allRows.push(p); });
+      return;
+    }
+    for(let r=headerRow+1;r<json.length;r++){
+      const row=json[r];
+      const rawDate=colMap.date>=0?row[colMap.date]:'';
+      const rawDesc=colMap.desc>=0?row[colMap.desc]:'';
+      let amount=0,type='material';
+      const matAmt=colMap.material>=0?parseFloat((row[colMap.material]||'').toString().replace(/[₹,]/g,''))||0:0;
+      const labAmt=colMap.labour>=0?parseFloat((row[colMap.labour]||'').toString().replace(/[₹,]/g,''))||0:0;
+      const genAmt=colMap.amount>=0?parseFloat((row[colMap.amount]||'').toString().replace(/[₹,]/g,''))||0:0;
+      if(matAmt>0){amount=matAmt;type='material';}
+      else if(labAmt>0){amount=labAmt;type='labour';}
+      else if(genAmt>0){amount=genAmt; const rt=(colMap.type>=0?row[colMap.type]:'').toString().toLowerCase(); type=rt.includes('lab')?'labour':'material';}
+      if(amount<=0||!rawDate||!rawDesc)continue;
+      if(rawDesc.toString().toUpperCase().includes('TOTAL'))continue;
+      const date=parseExcelDate(rawDate);
+      if(date)allRows.push({id:uid(),date,desc:rawDesc.toString().trim(),type,amount,pay:(colMap.pay>=0?(row[colMap.pay]||'Cash').toString().trim():'Cash')||'Cash',notes:(colMap.notes>=0?(row[colMap.notes]||'').toString().trim():'')});
+    }
+  });
+  pendingImport=allRows;
+  g('importPreview').classList.add('show');
+  st('previewFile',fname.length>40?fname.slice(0,37)+'...':fname);
+  st('previewSheets',sheetNames.length+' sheets');
+  st('previewValid',allRows.length+' entries');
+  g('importModeSection').style.display='block';
+  g('importBtn').disabled=allRows.length===0;
+}
+
+
+function tryParseSimpleRow(row,shName){
+  if(!row||row.length<2)return null;
+  const date=parseExcelDate(row[0]);
+  if(!date)return null;
+  let amount=0,desc='';
+  for(let i=1;i<row.length;i++){
+    const v=parseFloat((row[i]||'').toString().replace(/[₹,]/g,''));
+    if(v>0&&!amount){amount=v;} else if(row[i]&&!desc&&isNaN(Number(row[i]))){desc=row[i].toString().trim();}
+  }
+  if(!amount||!desc||desc.toUpperCase().includes('TOTAL'))return null;
+  return{id:uid(),date,desc,type:'material',amount,pay:'Cash',notes:''};
+}
+
+
+function parseExcelDate(raw){
+  if(!raw)return null;
+  const str=raw.toString().trim();
+  if(/^\d{5}$/.test(str)){ const d=XLSX.SSF.parse_date_code(parseInt(str)); return d?`${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`:null; }
+  const patterns=[
+    {re:/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/,fn:(m)=>`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`},
+    {re:/^(\d{4})[\/\-](\d{2})[\/\-](\d{2})$/,fn:(m)=>`${m[1]}-${m[2]}-${m[3]}`},
+    {re:/^(\d{1,2})\/(\d{2})$/,fn:(m)=>`${new Date().getFullYear()}-${m[2]}-${m[1].padStart(2,'0')}`},
+  ];
+  for(const p of patterns){ const m=str.match(p.re); if(m){const r=p.fn(m);if(r)return r;} }
+  const d=new Date(str); return !isNaN(d.getTime())?d.toISOString().slice(0,10):null;
+}
+
+
+function setImportMode(mode){ importMode=mode; g('imode-merge').classList.toggle('on',mode==='merge'); g('imode-replace').classList.toggle('on',mode==='replace'); }
+
+
+function doImport(){
+  if(!pendingImport.length)return;
+  if(importMode==='replace'){ S.entries=pendingImport; }else{ S.entries=[...S.entries,...pendingImport]; }
+  saveState();render();closeAll();toast(`Imported ${pendingImport.length} entries!`,'s');
+}
+
+
+function showImportWarn(msg){ g('importWarn').style.display='block'; st('importWarnMsg',msg); }
+
+
+// ═══════════════════════════════════════════════
+// SAMPLE DATA
+// ═══════════════════════════════════════════════
+function loadSample(){
+  if(S.entries.length&&!confirm('Merge sample data?'))return;
+  const d=[
+    {id:'j1',date:'2026-01-01',desc:'5" Cement Block 150nos',type:'material',amount:6300,pay:'Cash',notes:''},
+    {id:'j22',date:'2026-01-19',desc:'25mm metal 120 cft',type:'material',amount:7200,pay:'Cash',notes:'60/cft'},
+    {id:'j26',date:'2026-01-31',desc:'TATA Steel — 1.26 lakh',type:'material',amount:125182,pay:'Bank Transfer',notes:''},
+    {id:'f1',date:'2026-02-01',desc:'Well rock cutting — Day 1',type:'labour',amount:10000,pay:'GPay',notes:''},
+    {id:'m3',date:'2026-03-05',desc:'Cement 15 nos @333',type:'material',amount:4800,pay:'Cash',notes:''},
+  ];
+  const ids=new Set(S.entries.map(e=>e.id));
+  const n=d.filter(e=>!ids.has(e.id));
+  S.entries=[...S.entries,...n];
+  S.project='Kerala House Construction 2026';
+  g('nameDisp').textContent=S.project;
+  saveState();render();toast(`Loaded ${n.length} samples!`,'s');
+}
+
+
+function openAdd(){sv('mDate',TODAY);openModal('addMod');}
+function openModal(id){g(id).classList.add('on');}
+function closeAll(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeAll();}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
+
+
+function toast(msg,type='i'){
+  const el=g('toast'),div=document.createElement('div');
+  div.className=`tm t${type==='w'?'w2':type}`;div.textContent=msg;el.appendChild(div);
+  setTimeout(()=>{div.style.opacity='0';setTimeout(()=>div.remove(),300);},3200);
+}
+</script>
+</body>
+</html>
